@@ -2,7 +2,9 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import alertRouter from './routes/alert.routes.js';
 import healthRouter from './routes/health.routes.js';
+import shipmentRouter from './routes/shipment.routes.js';
 
 const app = express();
 
@@ -18,6 +20,8 @@ app.use(express.json());
 
 // API routes
 app.use('/api/health', healthRouter);
+app.use('/api/shipments', shipmentRouter);
+app.use('/api/alerts', alertRouter);
 
 // Error handling middleware (must be registered after routes)
 app.use(notFoundHandler);
