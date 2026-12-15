@@ -10,19 +10,26 @@ import {
   getShipmentById,
   updateShipment,
 } from '../controllers/shipment.controller.js';
+import { authenticate, authorizeRoles } from '../middleware/auth.js';
 
 const router = Router();
 
-router.route('/').post(createShipment).get(getAllShipments);
+router.use(authenticate);
+
+router
+  .route('/')
+  .get(authorizeRoles('ADMIN', 'OPERATOR', 'VIEWER'), getAllShipments)
+  .post(authorizeRoles('ADMIN', 'OPERATOR'), createShipment);
+
 router
   .route('/:id')
-  .get(getShipmentById)
-  .put(updateShipment)
-  .delete(deleteShipment);
+  .get(authorizeRoles('ADMIN', 'OPERATOR', 'VIEWER'), getShipmentById)
+  .put(authorizeRoles('ADMIN', 'OPERATOR'), updateShipment)
+  .delete(authorizeRoles('ADMIN'), deleteShipment);
 
 router
   .route('/:id/readings')
-  .post(recordTemperatureReading)
-  .get(getShipmentReadings);
+  .get(authorizeRoles('ADMIN', 'OPERATOR', 'VIEWER'), getShipmentReadings)
+  .post(authorizeRoles('ADMIN', 'OPERATOR'), recordTemperatureReading);
 
 export default router;

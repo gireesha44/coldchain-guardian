@@ -9,6 +9,15 @@ import { closeAlertNotificationQueue } from './queues/alertNotification.queue.js
 
 async function startServer() {
   try {
+    if (!env.jwtSecret) {
+      if (env.nodeEnv === 'production') {
+        throw new Error('JWT_SECRET must be configured in production');
+      }
+      console.warn(
+        '[Config] JWT_SECRET is not set; auth and protected endpoints will fail until JWT_SECRET is configured.'
+      );
+    }
+
     // Connect to MongoDB before starting HTTP and Socket.IO servers
     await connectDB();
 

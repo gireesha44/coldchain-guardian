@@ -15,4 +15,21 @@ export const env = {
   port: Number.isNaN(parsedPort) ? 5000 : parsedPort,
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   redisUrl: process.env.REDIS_URL || '',
+  jwtSecret: process.env.JWT_SECRET || '',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
 };
+
+/**
+ * Returns JWT_SECRET from environment variables or throws an explicit error.
+ * Never falls back to a hardcoded secret.
+ */
+export function getJwtSecret() {
+  const secret = process.env.JWT_SECRET || env.jwtSecret;
+  if (!secret || typeof secret !== 'string' || secret.trim() === '') {
+    const error = new Error('Authentication service is not configured');
+    error.statusCode = 500;
+    console.error('[Auth] Missing JWT_SECRET environment variable.');
+    throw error;
+  }
+  return secret;
+}

@@ -16,7 +16,7 @@ export function notFoundHandler(req, _res, next) {
 }
 
 /**
- * Normalizes known Express/Mongoose/MongoDB errors into safe HTTP responses
+ * Normalizes known Express/Mongoose/MongoDB/JWT errors into safe HTTP responses
  * without leaking stack traces, database names, or credentials.
  */
 function normalizeError(err) {
@@ -24,7 +24,7 @@ function normalizeError(err) {
     const duplicateField = Object.keys(err.keyPattern || {})[0] || 'field';
     return {
       statusCode: 409,
-      message: `A shipment with this ${duplicateField} already exists`,
+      message: `A record with this ${duplicateField} already exists`,
     };
   }
 
@@ -42,6 +42,13 @@ function normalizeError(err) {
     return {
       statusCode: 400,
       message: `Invalid value for ${err.path || 'parameter'}`,
+    };
+  }
+
+  if (err?.name === 'JsonWebTokenError' || err?.name === 'TokenExpiredError') {
+    return {
+      statusCode: 401,
+      message: 'Invalid or expired authentication token',
     };
   }
 
